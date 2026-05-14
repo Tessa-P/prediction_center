@@ -18,10 +18,14 @@ from app.models import (
 from utils import get_UN_headers, read_un_sheet
 
 # assumes prediction_center/backend as root
-FILE = "../../WPP2000/WPP2000_EXCEL_FILES/DB02_Stock_Indicators/WPP2000_DB2_F1_TOTAL_POPULATION_BOTH_SEXES.xls"
 
+# 2000 population
+# FILE = "../../WPP2000/WPP2000_EXCEL_FILES/DB02_Stock_Indicators/WPP2000_DB2_F1_TOTAL_POPULATION_BOTH_SEXES.xls"
 
-def get_dataframe_from_file(file: str) -> pd.DataFrame:
+# 2022 population
+FILE = "../../WPP2022/EXCEL_FILES/2_Population/WPP2022_POP_F03_1_POPULATION_SELECT_AGE_GROUPS_BOTH_SEXES.xlsx"
+
+def get_dataframe_from_file(file: str, year: int) -> pd.DataFrame:
     """
     Pulls all relevant data from a given file.  Takes a file path as input and outputs a combined and labelled dataframe of only the relevant data
     """
@@ -35,27 +39,39 @@ def get_dataframe_from_file(file: str) -> pd.DataFrame:
 
     dfs = []
     for sheet in sheets_to_read:
-        df = read_un_sheet(FILE, sheet)
+        df = read_un_sheet(file, sheet)
+        if year == 2000:
+            # rename columns
+            df = df.rename(
+                columns={
+                    "Major area, region, country or area": "region_name",
+                    "Country code": "iso_num",
+                }
+            )
 
-        # rename columns
-        df = df.rename(
-            columns={
-                "Major area, region, country or area": "region_name",
-                "Country code": "iso_num",
-            }
-        )
+            # parse year vs metadata headers
+            year_columns = [col for col in df.columns if str(col).isdigit()]
+            metadata_columns = [col for col in df.columns if not str(col).isdigit()]
 
-        # parse year vs metadata headers
-        year_columns = [col for col in df.columns if str(col).isdigit()]
-        metadata_columns = [col for col in df.columns if not str(col).isdigit()]
+            # make tall
+            df = df.melt(
+                id_vars=metadata_columns,  # columns to keep
+                value_vars=year_columns,  # columns to pivot
+                var_name="year_analyzed",  # new name of header column
+                value_name="value",  # new name of value column
+            )
+        if year == 2022:
+            # rename columns
+            df = df.rename(
+                columns={
+                    "Region, subregion, country or area *": "region_name",
+                    "Location code": "iso_num",
+                    "Year": "year_analyzed",
+                    "Total": "value",
+                }
+            )
 
-        # make tall
-        df = df.melt(
-            id_vars=metadata_columns,  # columns to keep
-            value_vars=year_columns,  # columns to pivot
-            var_name="year_analyzed",  # new name of header column
-            value_name="value",  # new name of value column
-        )
+            df = df.dropna(subset=["year_analyzed"])
 
         # cast to new types
         df["year_analyzed"] = df["year_analyzed"].astype(int)
@@ -74,6 +90,10 @@ def get_dataframe_from_file(file: str) -> pd.DataFrame:
 
     # delete columns I don't care about
     dfs_combined = dfs_combined.drop(["Index", "Notes"], axis=1)
+
+    # keep only columns I care about
+    # 2022 CASE ONLY, TEST WITH 2000
+    dfs_combined = dfs_combined[["region_name", "iso_num", "year_analyzed", "value", "datatype", "age_group", "gender", "scenario"]]
 
     # check for missing data with
     # missing = full_data.isnull().values.any()
@@ -151,7 +171,9 @@ def get_report_id(file: str) -> int:
     year_published = int(path.stem[3:7])
     with Session(engine) as session:
         # TODO: assumes only one report per year, should match on other characteristics to guarantee uniqueness
-        report = session.exec(select(Report).where(Report.year_published == year_published)).first()
+        report = session.exec(
+            select(Report).where(Report.year_published == year_published)
+        ).first()
         if report is None:
             raise ValueError(f"report for published year '{year_published}' not found")
     if report.id is None:
@@ -215,10 +237,9 @@ def populate_datapoints(df: pd.DataFrame, report_id: int):
         session.commit()
 
 
-full_data = get_dataframe_from_file(FILE)
+full_data = get_dataframe_from_file(FILE, int(Path(FILE).stem[3:7]))
 print(full_data)
 report_id = get_report_id(FILE)
-populate_datapoints(full_data, report_id)
-print("success")
+print(report_id)
 
-# take data and push it to database
+populate_datapoints(full_data, report_id)
