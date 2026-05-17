@@ -1,4 +1,14 @@
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Brush,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 interface Datapoint {
   scenario: string;
@@ -7,37 +17,9 @@ interface Datapoint {
 }
 
 interface LineChartObjectProps {
-    data: Datapoint[]
-    title: string
+  data: Datapoint[];
+  title: string;
 }
-
-const sampleData: Datapoint[] = [
-  {
-    scenario: "Estimate",
-    year_analyzed: 1980,
-    value: 3000,
-  },
-  {
-    scenario: "Estimate",
-    year_analyzed: 1990,
-    value: 3500,
-  },
-  {
-    scenario: "Estimate",
-    year_analyzed: 2000,
-    value: 4000,
-  },
-  {
-    scenario: "Medium",
-    year_analyzed: 1990,
-    value: 3300,
-  },
-  {
-    scenario: "Medium",
-    year_analyzed: 2000,
-    value: 4200,
-  },
-];
 
 function pivotData(data: Datapoint[]): Record<string, number>[] {
   const year_sort: Record<number, Record<string, number>> = {};
@@ -52,7 +34,7 @@ function pivotData(data: Datapoint[]): Record<string, number>[] {
   );
 }
 
-export default function LineChartObject({data, title}: LineChartObjectProps) {
+export default function LineChartObject({ data, title }: LineChartObjectProps) {
   const formattedData = pivotData(data);
 
   return (
@@ -61,13 +43,14 @@ export default function LineChartObject({data, title}: LineChartObjectProps) {
       <LineChart data={formattedData}>
         <XAxis dataKey="year_analyzed" />
         <YAxis width={80} />
-        <CartesianGrid strokeDasharray="3 3"/>
+        <CartesianGrid strokeDasharray="3 3" />
         <Tooltip />
         <Legend />
-        <Line type="monotone" dataKey="Estimate" stroke="#000000" />
-        <Line type="monotone" dataKey="Low" stroke="#00ff00" />
-        <Line type="monotone" dataKey="Medium" stroke="#0000ff" />
-        <Line type="monotone" dataKey="High" stroke="#ff0000" />
+        <Brush />
+        <Line type="monotone" dataKey="Estimate" stroke="#000000" dot={false} />
+        <Line type="monotone" dataKey="Low" stroke="#00ff00" dot={false} />
+        <Line type="monotone" dataKey="Medium" stroke="#0000ff" dot={false} />
+        <Line type="monotone" dataKey="High" stroke="#ff0000" dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
