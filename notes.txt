@@ -14,5 +14,5 @@ STARTUP INSTRUCTIONS
         frontend: in /frontend
         npm run dev
 
+NOTES AND TODO:
 
-ALEMBIC MIGRATIONS

@@ -1,31 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router"
-
-import useAuth from "@/hooks/useAuth"
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_layout/")({
   component: Dashboard,
   head: () => ({
     meta: [
       {
-        title: "Dashboard - FastAPI Template",
+        title: "Prediction Review",
       },
     ],
   }),
-})
+});
 
 function Dashboard() {
-  const { user: currentUser } = useAuth()
-
   return (
-    <div>
-      <div>
-        <h1 className="text-2xl truncate max-w-sm">
-          Hi, {currentUser?.full_name || currentUser?.email} 👋
-        </h1>
-        <p className="text-muted-foreground">
-          Welcome back, nice to see you again!!!
-        </p>
+    <div className="p-8 w-full">
+      <h1 className="text-3xl font-bold text-foreground">Prediction Review</h1>
+      <p className="text-foreground mt-2">Welcome to Prediction Review.</p>
+      <div className="mx-auto w-1/2">
+        <strong>CHART HERE</strong>
       </div>
+      {/* <PopulationChart data={} title={"Predictions over time"} /> */}
     </div>
-  )
+  );
 }
