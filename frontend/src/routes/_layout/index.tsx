@@ -38,6 +38,7 @@ function Dashboard() {
 
     Promise.all([
       // 2000 report — Low, Medium, High (ids 3, 4, 5)
+      // TODO: these scenarios are hard-coded, make this dynamic
       fetch(
         `http://localhost:8000/api/v1/datapoints/?region_id=${selectedRegion}&report_id=1&scenario_id=3`,
       ).then((res) => res.json()),
@@ -59,11 +60,10 @@ function Dashboard() {
   return (
     <div className="p-8 w-full">
       <h1 className="text-3xl font-bold text-foreground">Prediction Review</h1>
-      <strong>CHART HERE</strong>
       <select onChange={(e) => setSelectedRegion(Number(e.target.value))}>
         <option value="">Select a region</option>
-        {regions.map((region: any) => (
-          <option key={region.id} value={region.id}>
+        {regions.map((region: Region) => (
+          <option key={region.id} value={String(region.id)}>
             {region.region_name}
           </option>
         ))}
